@@ -1,6 +1,6 @@
 # LACIUDADQUESOMOS
 
-Aplicacion de escritorio para recibir eventos numerados `1..40` por UDP, convertirlos en mensajes OSC y simular disparos locales para pruebas con MadMapper.
+Aplicacion de escritorio para calibrar un espacio interactivo con LIDAR, definir zonas de disparo y enviar eventos OSC.
 
 ## Stack
 
@@ -8,68 +8,45 @@ Aplicacion de escritorio para recibir eventos numerados `1..40` por UDP, convert
 - PySide6
 - python-osc
 
-## Entrada v1
+## Funciones actuales
 
-- Protocolo: UDP
-- Formato: texto plano con un numero entre `1` y `40`
-- Ejemplo:
-
-```text
-20
-```
-
-## Salida OSC v1
-
-- Patron: `/ruta/{numero}/{valor_aleatorio}`
-- Ejemplo:
-
-```text
-/ruta/20/4
-```
-
-## Funciones incluidas
-
-- Puerto UDP configurable
-- Host y puerto OSC configurables
-- Prefijo de ruta configurable
-- Rango aleatorio configurable
-- Simulador manual `1..40`
-- Simulador automatico secuencial
-- Log de eventos
+- Lienzo 2D para calibracion del espacio
+- Limites configurables `min/max` en `X` e `Y`
+- Zonas circulares guardables con `id`, `label`, `x`, `y` y `radio`
+- Disparo OSC con patron `/dispara/{id}`
+- Freeze global configurable en milisegundos
+- Simulacion con raton para probar la interaccion sin hardware
 - Guardado local de configuracion JSON
 
-## Ejecutar
+## Ejecutar con Conda
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m app.main
+```powershell
+conda env create -f environment.yml
+conda run -n laciudadquesomos python -m app.main
 ```
 
-## Estructura
+O con el script incluido:
 
-```text
-app/
-  config/
-  gui/
-  models/
-  network/
-  osc_output/
-  simulator/
-  utils/
-assets/
-docs/
-presets/
-tests/
+```powershell
+.\run_app.ps1
 ```
 
-## Prueba rapida
+Si prefieres doble clic en Windows:
 
-Enviar un paquete UDP local:
-
-```bash
-echo "20" | nc -4u -w0 127.0.0.1 5005
+```bat
+run_app.bat
 ```
 
-Con la app abierta, eso disparara un mensaje OSC segun la configuracion activa.
+## Flujo basico
+
+1. Ajustar los limites del espacio interactivo.
+2. Mover el raton sobre el lienzo para obtener coordenadas.
+3. Usar `Usar punto actual` para rellenar `X` e `Y` de una zona.
+4. Crear o editar zonas disparadoras.
+5. Configurar host/puerto OSC y el tiempo de freeze.
+6. Probar disparos sobre el lienzo o con `Test zona`.
+
+## Estado
+
+Esta version deja lista la GUI de calibracion y el runtime OSC.
+La lectura directa del `RPLIDAR A1M8-R1` sera la siguiente capa de integracion.

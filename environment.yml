@@ -1,0 +1,11 @@
+name: laciudadquesomos
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pyside6>=6.7,<7
+  - pip:
+      - python-osc>=1.9,<2
+      - pyserial>=3.5,<4
+      - rplidar-roboticia>=0.9,<1
