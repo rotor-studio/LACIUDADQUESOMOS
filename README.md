@@ -37,6 +37,21 @@ Si prefieres doble clic en Windows:
 run_app.bat
 ```
 
+## Ejecutable Windows
+
+Generar el `.exe` desde la env de conda:
+
+```powershell
+conda env update -f environment.yml
+.\build_exe.ps1
+```
+
+Tambien puedes usar:
+
+```bat
+build_exe.bat
+```
+
 ## Flujo basico
 
 1. Ajustar los limites del espacio interactivo.

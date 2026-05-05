@@ -60,6 +60,7 @@ class MainWindow(QMainWindow):
         self.blocked_zone_ids: set[int] = set()
         self.zone_visual_until: dict[int, float] = {}
         self.zone_blocked_until: dict[int, float] = {}
+        self.show_lidar_rays = False
 
         self.freeze_timer = QTimer(self)
         self.freeze_timer.setInterval(100)
@@ -115,6 +116,8 @@ class MainWindow(QMainWindow):
         self.lidar_toggle_button.clicked.connect(self._toggle_lidar)
         self.reset_calibration_button = QPushButton("Reset")
         self.reset_calibration_button.clicked.connect(self._reset_calibration)
+        self.rays_toggle_button = QPushButton("Rays")
+        self.rays_toggle_button.clicked.connect(self._toggle_lidar_rays)
         self.rotate_left_button = QPushButton("Rot -90")
         self.rotate_left_button.clicked.connect(lambda: self._rotate_lidar(-90))
         self.rotate_right_button = QPushButton("Rot +90")
@@ -157,6 +160,7 @@ class MainWindow(QMainWindow):
         lidar_buttons.addWidget(self.refresh_ports_button)
         lidar_buttons.addWidget(self.lidar_toggle_button)
         lidar_buttons.addWidget(self.reset_calibration_button)
+        lidar_buttons.addWidget(self.rays_toggle_button)
         panel_layout.addLayout(lidar_buttons)
 
         transform_buttons = QHBoxLayout()
@@ -226,6 +230,7 @@ class MainWindow(QMainWindow):
         QShortcut(QKeySequence(Qt.Key_Delete), self, activated=self._delete_selected_zone)
         QShortcut(QKeySequence(Qt.Key_Backspace), self, activated=self._delete_selected_zone)
         QShortcut(QKeySequence("G"), self, activated=self._save_current_point_next_id)
+        QShortcut(QKeySequence("R"), self, activated=self._toggle_lidar_rays)
 
     def _apply_theme(self) -> None:
         self.setStyleSheet(
@@ -500,6 +505,8 @@ class MainWindow(QMainWindow):
         self.canvas.set_lidar_inside_points(self.latest_lidar_inside_points)
         self.canvas.set_active_zone_ids(self.active_zone_ids)
         self.canvas.set_blocked_zone_ids(self.blocked_zone_ids)
+        self.canvas.set_show_lidar_rays(self.show_lidar_rays)
+        self.canvas.set_lidar_origin(self._lidar_origin_point())
 
     def _refresh_runtime_state(self) -> None:
         frozen = monotonic() < self.freeze_until
@@ -652,6 +659,7 @@ class MainWindow(QMainWindow):
         self.latest_lidar_inside_points = inside
         self.canvas.set_lidar_points(self.latest_lidar_points)
         self.canvas.set_lidar_inside_points(self.latest_lidar_inside_points)
+        self.canvas.set_lidar_origin(self._lidar_origin_point())
         self._update_status_text(f"LIDAR {len(self.latest_lidar_inside_points)} in / {len(self.latest_lidar_points)} total")
         self._update_active_zones_from_lidar()
 
@@ -681,6 +689,12 @@ class MainWindow(QMainWindow):
         self._sync_canvas()
         self._append_log("Calibracion reseteada")
 
+    def _toggle_lidar_rays(self) -> None:
+        self.show_lidar_rays = not self.show_lidar_rays
+        self.canvas.set_show_lidar_rays(self.show_lidar_rays)
+        self.rays_toggle_button.setText("Rays on" if self.show_lidar_rays else "Rays")
+        self._append_log(f"Rays {'on' if self.show_lidar_rays else 'off'}")
+
     def _refresh_active_zone_ids(self) -> None:
         now = monotonic()
         self.zone_visual_until = {
@@ -709,6 +723,9 @@ class MainWindow(QMainWindow):
             points,
             key=lambda point: math.atan2(point.y - center_y, point.x - center_x),
         )
+
+    def _lidar_origin_point(self) -> tuple[float, float]:
+        return self._transform_lidar_point(0.0, 0.0)
 
     def closeEvent(self, event) -> None:  # type: ignore[override]
         self.freeze_timer.stop()

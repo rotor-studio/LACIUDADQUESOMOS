@@ -29,6 +29,8 @@ class CalibrationCanvas(QWidget):
         self._lidar_inside_points: list[tuple[float, float]] = []
         self._active_zone_ids: set[int] = set()
         self._blocked_zone_ids: set[int] = set()
+        self._show_lidar_rays = False
+        self._lidar_origin: tuple[float, float] = (0.0, 0.0)
         self._drag_corner_name: str | None = None
         self._corner_radius_px = 11.0
         self._view_bounds = (-900.0, 900.0, 0.0, 1800.0)
@@ -64,6 +66,14 @@ class CalibrationCanvas(QWidget):
 
     def set_blocked_zone_ids(self, zone_ids: set[int]) -> None:
         self._blocked_zone_ids = set(zone_ids)
+        self.update()
+
+    def set_show_lidar_rays(self, visible: bool) -> None:
+        self._show_lidar_rays = visible
+        self.update()
+
+    def set_lidar_origin(self, origin: tuple[float, float]) -> None:
+        self._lidar_origin = origin
         self.update()
 
     def mousePressEvent(self, event) -> None:  # type: ignore[override]
@@ -127,6 +137,20 @@ class CalibrationCanvas(QWidget):
         painter.fillPath(outside_path, QColor(16, 16, 16, 28))
 
         painter.setPen(Qt.NoPen)
+        if self._show_lidar_rays:
+            origin = self._world_to_view(self._lidar_origin[0], self._lidar_origin[1])
+            painter.setPen(QPen(QColor(120, 120, 120, 30), 1.0))
+            for x, y in self._lidar_points:
+                point = self._world_to_view(x, y)
+                painter.drawLine(origin, point)
+            painter.setPen(QPen(QColor(0, 170, 255, 80), 1.0))
+            for x, y in self._lidar_inside_points:
+                point = self._world_to_view(x, y)
+                painter.drawLine(origin, point)
+            painter.setPen(Qt.NoPen)
+            painter.setBrush(QColor("#101010"))
+            painter.drawEllipse(origin, 4.0, 4.0)
+            painter.setPen(Qt.NoPen)
         for x, y in self._lidar_points:
             point = self._world_to_view(x, y)
             painter.setBrush(QColor(140, 140, 140, 45))
